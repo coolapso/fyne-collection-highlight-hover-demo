@@ -74,10 +74,6 @@ func main() {
 		fmt.Println("grid item", id, "highlighted")
 	}
 
-	grid.OnHovered = func(id widget.GridWrapItemID) {
-		fmt.Println("grid item", id, "hovered")
-	}
-
 	tree := widget.NewTree(
 		func(id widget.TreeNodeID) []widget.TreeNodeID {
 			switch id {
@@ -110,27 +106,29 @@ func main() {
 		fmt.Println("Tree item", id, "highlighted")
 	}
 
-	tree.OnHovered = func(id widget.TreeNodeID) {
-		fmt.Println("Tree item", id, "hovered")
-	}
+	// tree.OnHovered = func(id widget.TreeNodeID) {
+	// 	fmt.Println("Tree item", id, "hovered")
+	// }
 
-	table := widget.NewTable(
-		func() (int, int) {
-			return len(tableData), len(tableData[0])
-		},
+	table := widget.NewTableWithHeaders(
+		func() (int, int) { return 500, 150 },
 		func() fyne.CanvasObject {
-			return widget.NewLabel("wide content")
+			return widget.NewLabel("Cell 000, 000")
 		},
-		func(i widget.TableCellID, o fyne.CanvasObject) {
-			o.(*widget.Label).SetText(tableData[i.Row][i.Col])
-		},
-	)
+		func(id widget.TableCellID, cell fyne.CanvasObject) {
+			label := cell.(*widget.Label)
+			switch id.Col {
+			case 0:
+				label.SetText("A longer cell")
+			default:
+				label.SetText(fmt.Sprintf("Cell %d, %d", id.Row+1, id.Col+1))
+			}
+		})
+	table.SetColumnWidth(0, 102)
+	table.SetRowHeight(2, 50)
+
 	table.OnHighlighted = func(id widget.TableCellID) {
 		fmt.Println("table cell", id, "highlighted")
-	}
-
-	table.OnHovered = func(id widget.TableCellID) {
-		fmt.Println("table cell", id, "hovered")
 	}
 
 	list := widget.NewList(
@@ -148,11 +146,7 @@ func main() {
 		fmt.Println("list item", id, "highlighted")
 	}
 
-	list.OnHovered = func(id widget.ListItemID) {
-		fmt.Println("list item", id, "hovered")
-	}
-
-	content := container.New(layout.NewGridLayout(2), grid, tree, table, list)
+	content := container.New(layout.NewGridLayout(2), grid, tree, container.NewScroll(table), list)
 	w.SetContent(content)
 	w.Resize(fyne.NewSize(1280, 720))
 	w.ShowAndRun()
