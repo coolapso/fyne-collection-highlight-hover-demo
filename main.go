@@ -35,10 +35,8 @@ func NewFocuseableGridWrap(length func() int, createItem func() fyne.CanvasObjec
 
 func (g *FocuseableGridWrap) TypedKey(event *fyne.KeyEvent) {
 	switch event.Name {
-	case fyne.KeyEnd:
-		g.ScrollToBottom()
-	case fyne.KeyHome:
-		g.ScrollToTop()
+	case fyne.KeyH:
+		g.Highlight(500)
 	default:
 		g.GridWrap.TypedKey(event)
 	}
@@ -111,19 +109,38 @@ func main() {
 	grid.OnHighlighted = func(id widget.GridWrapItemID) {
 		fmt.Println("grid item", id, "highlighted")
 	}
+	gridHighlightButton := widget.NewButton("Highlight", func() {
+		w.Canvas().Focus(grid)
+		grid.Highlight(500)
+	})
+	gridWButton := container.NewBorder(gridHighlightButton, nil, nil, nil, grid)
 
 	tree := widget.NewTree(
 		func(id widget.TreeNodeID) []widget.TreeNodeID {
 			switch id {
 			case "":
-				return []widget.TreeNodeID{"a", "b", "c"}
+				return []widget.TreeNodeID{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"}
 			case "a":
 				return []widget.TreeNodeID{"a1", "a2"}
+			case "b":
+				return []widget.TreeNodeID{"b1", "b2"}
+			case "n":
+				return []widget.TreeNodeID{"n1", "n2", "n3", "n4"}
+			case "n1":
+				return []widget.TreeNodeID{"n1-1", "n1-2"}
+			case "n1-1":
+				return []widget.TreeNodeID{"n1-1-alpha"}
+			case "z":
+				return []widget.TreeNodeID{"z1", "z2"}
 			}
-			return []string{}
+			return []widget.TreeNodeID{}
 		},
 		func(id widget.TreeNodeID) bool {
-			return id == "" || id == "a"
+			switch id {
+			case "", "a", "b", "n", "n1", "n1-1", "z":
+				return true
+			}
+			return false
 		},
 		func(branch bool) fyne.CanvasObject {
 			if branch {
@@ -139,6 +156,16 @@ func main() {
 			o.(*widget.Label).SetText(text)
 		},
 	)
+	treeHighlightButton := widget.NewButton("Highlight", func() {
+		w.Canvas().Focus(tree)
+		tree.Highlight("n1-1-alpha")
+	})
+	treeScrollToButton := widget.NewButton("Scroll to", func() {
+		w.Canvas().Focus(tree)
+		tree.ScrollTo("n1-1-alpha")
+	})
+	treeButtons := container.NewHBox(treeHighlightButton, treeScrollToButton)
+	treeWButton := container.NewBorder(treeButtons, nil, nil, nil, tree)
 
 	tree.OnHighlighted = func(id widget.TreeNodeID) {
 		fmt.Println("Tree item", id, "highlighted")
@@ -164,6 +191,11 @@ func main() {
 		})
 	table.SetColumnWidth(0, 102)
 	table.SetRowHeight(2, 50)
+	tableButton := widget.NewButton("Highlight", func() {
+		w.Canvas().Focus(table)
+		table.Highlight(widget.TableCellID{Row: 2000, Col: 2000})
+	})
+	tableWButton := container.NewBorder(tableButton, nil, nil, nil, container.NewScroll(table))
 
 	table.OnHighlighted = func(id widget.TableCellID) {
 		fmt.Println("table cell", id, "highlighted")
@@ -181,13 +213,18 @@ func main() {
 			o.(*widget.Label).SetText(listData[i])
 		},
 	)
-
+	listButton := widget.NewButton("Highlight", func() {
+		w.Canvas().Focus(list)
+		list.Highlight(500)
+	})
+	listWButton := container.NewBorder(listButton, nil, nil, nil, list)
 
 	list.OnHighlighted = func(id widget.ListItemID) {
 		fmt.Println("list item", id, "highlighted")
 	}
 
-	content := container.New(layout.NewGridLayout(2), grid, tree, container.NewScroll(table), list)
+	// content := container.New(layout.NewGridLayout(2), grid, tree, container.NewScroll(table), list)
+	content := container.New(layout.NewGridLayout(2), gridWButton, treeWButton, tableWButton, listWButton)
 	w.SetContent(content)
 	w.Resize(fyne.NewSize(1280, 720))
 	w.ShowAndRun()

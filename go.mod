@@ -39,4 +39,6 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace fyne.io/fyne/v2 => github.com/fyne-io/fyne/v2 v2.7.1-0.20251025132303-b47c4d605576
+replace fyne.io/fyne/v2 => github.com/coolapso/fyne/v2 v2.0.0-20251115214356-4f54099f4d27
+
+// replace fyne.io/fyne/v2 => /home/coolapso/dev/fyne
